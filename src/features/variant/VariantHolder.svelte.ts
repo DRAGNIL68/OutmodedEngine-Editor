@@ -3,14 +3,14 @@ import { Variant } from "./Variant";
 export class VariantHolder {
     private project: UUID;
     public variantNum = 0;
-    currentVariant = $state<string>("default");
+    public currentVariant = $state<string>("default");
 
     public variantMap = new Map<string, Variant>();
 
     constructor(project: UUID){
         this.project = project;
 
-        let variant = new Variant(true);
+        let variant = new Variant(true, false);
 
 
         this.variantMap.set("default", variant);
@@ -23,7 +23,7 @@ export class VariantHolder {
     }
 
     addNew(name: string){
-        this.variantMap.set(name, new Variant(false))
+        this.variantMap.set(name, new Variant(false, false))
     }
 
     addNewA(){
@@ -31,7 +31,7 @@ export class VariantHolder {
             return;
 
         this.variantNum++;
-        this.variantMap.set(String(this.variantNum), new Variant(false))
+        this.variantMap.set(String(this.variantNum), new Variant(false, false))
     }
 
     // applies the normal textures

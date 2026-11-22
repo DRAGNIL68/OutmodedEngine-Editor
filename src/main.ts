@@ -62,7 +62,7 @@ import { customFormat } from "./format/ModelFormat.js"; // KEEP
             new Property(ModelProject, "string", "variants_json", {
                 condition: () => Format.id === "outmoded_template",
                 exposed: true,  
-                default: "FUCK"
+                default: ""
             });
             
             

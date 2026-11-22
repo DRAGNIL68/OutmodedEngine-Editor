@@ -20,7 +20,12 @@ export class Variant{
 
     public excludedGroupMap = new Set<UUID>;
     
-    constructor(isDefault: boolean) {
+    constructor(isDefault: boolean, loadedFlag: boolean) {
+
+        if (loadedFlag === true){
+            console.log("flag is true")
+            return;
+        }
 
         if (!isDefault) {
             let variantHolder: VariantHolder | undefined = VariantManager.getCurrentVariantHolder();
@@ -34,7 +39,6 @@ export class Variant{
             if (variant === undefined){
                 return; // error
             }
-
             variant.defaultMap.forEach( (uvMap, uuid) => {
 
                 let newUvMap: CubeUvMap = {
@@ -45,14 +49,12 @@ export class Variant{
                     up: uvMap.up,
                     down: uvMap.down,
                 }
-
                 this.defaultMap.set(uuid, newUvMap)
             })
-
         }
         // if its default there will be no cubes when its created
     }
-
+    
     
     public getExcludedGroupMap(): Set<UUID>{
         return this.excludedGroupMap

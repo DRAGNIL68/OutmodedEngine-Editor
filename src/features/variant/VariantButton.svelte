@@ -5,9 +5,7 @@
 
     let {variant}: {variant: string} = $props();
 
-    function onEdit(){
-        
-
+    function onEdit(){ 
         let holder = VariantManager.getCurrentVariantHolder();
 
         if (holder === undefined){
@@ -24,8 +22,7 @@
         variantClass.apply();
         holder.currentVariant = variant;
         VariantManager.generateVariantGui();
-        // new VariantDialogMaker().openVariantDialog(variantClass);
-        
+        console.log("selected")
     }
 
     function onDelete(){
@@ -40,6 +37,8 @@
         }
 
         holder.variantMap.delete(variant);
+        holder.currentVariant = "default";
+        holder.variantMap.get("default")?.apply();
         VariantManager.generateVariantGui();
     }
 
