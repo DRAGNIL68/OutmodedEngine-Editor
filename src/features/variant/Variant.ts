@@ -28,7 +28,7 @@ export class Variant{
         }
 
         if (!isDefault) {
-            let variantHolder: VariantHolder | undefined = VariantManager.getCurrentVariantHolder();
+            let variantHolder: VariantHolder | undefined = VariantManager.get().getCurrentVariantHolder();
 
             if (variantHolder === undefined){
                 return; // error

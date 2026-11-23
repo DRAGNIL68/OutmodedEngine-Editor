@@ -3,33 +3,40 @@ import { mount, unmount } from 'svelte';
 import VariantPanel from "./VariantPanel.svelte";
 import { Variant, type CubeUvMap } from "./Variant";
 
-let list: string[] = $state(["test1"]); // used as a handy way to update variant gui
+
 
 export class VariantManager{
-    private static variantHolderMap = new Map<string, VariantHolder>();
-    private static currentVariantHolder: VariantHolder | undefined = undefined
-    
-    public static uuidToNameMap = new Map<string, UUID>();
+    public list: string[] = $state(["test1"]);
 
-    public static generateUuidToNameMap(){
+    private variantHolderMap = new Map<string, VariantHolder>();
+    private currentVariantHolder: VariantHolder | undefined = $state(undefined)
+    
+    public uuidToNameMap = new Map<string, UUID>();
+
+    private static instance: VariantManager = new VariantManager();
+    public static get(): VariantManager {
+        return this.instance;
+    }
+
+    public generateUuidToNameMap(){
         this.uuidToNameMap.clear();
         Texture.all.forEach( texture => {
             this.uuidToNameMap.set(texture.uuid, texture.name);
         })
     }
 
-    public static generateVariantGui(){
+    public generateVariantGui(){
+        VariantManager.get().list.length = 0
+
         if (this.currentVariantHolder === undefined)
             return;
 
-        list.empty();
         this.currentVariantHolder.variantMap.forEach( (data, key) => {
-            list.push(key)
+            VariantManager.get().list.push(key)
         });
-
     }
 
-    public static loadVariants(json: string){
+    public loadVariants(json: string){
         if (Project.format.id !== "outmoded_template"){
             console.log("error with variant save data")
             return;
@@ -48,6 +55,10 @@ export class VariantManager{
 
             let variant = new Variant(isDefault, true);
 
+            if (this.currentVariantHolder?.currentVariant){
+                this.currentVariantHolder.currentVariant = "default"
+            }
+
             const uvMapData = variantData.uvMap;
             Object.keys(uvMapData).forEach(uvKey => {
                 const cubeUv = uvMapData[uvKey];
@@ -63,16 +74,13 @@ export class VariantManager{
                 variant.defaultMap.set(uvKey, uvMap)
             })
 
-            if (this.currentVariantHolder?.currentVariant){
-                this.currentVariantHolder.currentVariant = "default"
-            }
 
             this.currentVariantHolder?.variantMap.set(name, variant);
         });
     
     }
 
-    public static saveVariants(): string {
+    public saveVariants(): string {
         if (Project.format.id !== "outmoded_template")
             return "";
 
@@ -87,7 +95,7 @@ export class VariantManager{
         return JSON.stringify(list, null, 4);
     }
 
-    public static bindEvents(){
+    public bindEvents(){
 
         Blockbench.on("save_project", event => {
             if (Project.format.id !== "outmoded_template")
@@ -105,8 +113,11 @@ export class VariantManager{
             if (varinatHolder !== undefined){ // this is for new projects that are created                
             
                 this.currentVariantHolder = varinatHolder;
+
                 this.loadVariants(event.model.variants_json);
+
                 this.generateUuidToNameMap()
+
                 this.generateVariantGui(); 
 
                 console.log("Variants of Project "+Project.uuid+" have been loaded")
@@ -115,22 +126,23 @@ export class VariantManager{
 
 
         Blockbench.on("select_project", event => {
-            
-            if (event.project.format.id !== "outmoded_template")
+            if (event.project.format.id !== "outmoded_template"){
                 return;
-
+            }
+                
             let varinatHolder = this.variantHolderMap.get(event.project.uuid)
 
             if (varinatHolder === undefined){ // this is for new projects that are created
                 varinatHolder = new VariantHolder(event.project.uuid);
                 this.variantHolderMap.set(event.project.uuid, varinatHolder);
-                
                 console.log("Project "+event.project.uuid+" has been added to VariantManager")
             }
 
             this.currentVariantHolder = varinatHolder;
+
             this.generateUuidToNameMap()
-            this.generateVariantGui(); 
+            this.generateVariantGui();
+            console.log("Project "+event.project.uuid+" has selected")
         })
 
         Blockbench.on("close_project", event => {
@@ -187,7 +199,7 @@ export class VariantManager{
     }
 
     // adds new cubes to the default variant
-    private static checkCubes(flag: string){
+    private checkCubes(flag: string){
         let variant: Variant | undefined = this.currentVariantHolder?.variantMap.get("default")
 
         if (variant === undefined){
@@ -220,12 +232,12 @@ export class VariantManager{
         })
     }
 
-    public static setCurrentVariant(id: string){
+    public setCurrentVariant(id: string){
         this.currentVariantHolder = this.variantHolderMap.get(id);
     }
 
     // this may be undefined
-    public static getCurrentVariantHolder(): VariantHolder | undefined {
+    public getCurrentVariantHolder(): VariantHolder | undefined {
         return this.currentVariantHolder;
     } 
     
@@ -247,12 +259,11 @@ export class VariantManager{
             ], 
         }); 
 
-        this.generateVariantGui();
+        this.get().generateVariantGui();
         myCustomPanel.node.appendChild(container);
         // Add the missing props property here
         app = mount(VariantPanel, { 
             target: container,
-            props: {variantList: list} 
         }); 
         console.log("added custom panel")
         return myCustomPanel; 

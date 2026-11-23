@@ -12,7 +12,7 @@ export const VariantTools = class VariantTools {
     public static generateAllVariants(): Map<string, any> {
         // DO NOT CHANGE DATA YOU WILL BREAK THINGS.
         // This is why we make data private kids.
-        let variantMap = VariantManager.getCurrentVariantHolder()?.variantMap
+        let variantMap = VariantManager.get().getCurrentVariantHolder()?.variantMap
 
         let variantDataMap: Map<string, any> = new Map<UUID, any>();
         
@@ -28,7 +28,7 @@ export const VariantTools = class VariantTools {
     }
 
     public static generateVariantResource(variantId: string): Map<UUID, any> {
-        let variant: Variant | undefined = VariantManager.getCurrentVariantHolder()?.variantMap.get(variantId)
+        let variant: Variant | undefined = VariantManager.get().getCurrentVariantHolder()?.variantMap.get(variantId)
 
         if (variant == undefined)
             return new Map<UUID, any>();
@@ -70,7 +70,7 @@ export const VariantTools = class VariantTools {
                 facesList.forEach( i => {
                     if (typeof uvMap[i] === "string"){           
                         
-                        let textName: string | undefined = VariantManager.uuidToNameMap.get(uvMap[i]);
+                        let textName: string | undefined = VariantManager.get().uuidToNameMap.get(uvMap[i]);
 
                         if (textName !== undefined){
                             textureMap.set(textName, num.toString())
@@ -93,7 +93,7 @@ export const VariantTools = class VariantTools {
                     
 
                     if (typeof uuid === "string"){
-                        let texName = VariantManager.uuidToNameMap.get(uuid);
+                        let texName = VariantManager.get().uuidToNameMap.get(uuid);
 
                         if (texName === undefined)
                             return;

@@ -1,12 +1,13 @@
 <script lang="ts">
   import type { Variant } from "./Variant";
+  import type { VariantHolder } from "./VariantHolder.svelte";
   import { VariantManager } from "./VariantManager.svelte";
 
 
-    let {variant}: {variant: string} = $props();
+    let {variant, holder}: {variant: string, holder: VariantHolder | undefined} = $props();
 
     function onEdit(){ 
-        let holder = VariantManager.getCurrentVariantHolder();
+        let holder = VariantManager.get().getCurrentVariantHolder();
 
         if (holder === undefined){
             return;
@@ -21,12 +22,11 @@
         holder.variantMap.get("default")?.apply();
         variantClass.apply();
         holder.currentVariant = variant;
-        VariantManager.generateVariantGui();
-        console.log("selected")
+        VariantManager.get().generateVariantGui();
     }
 
     function onDelete(){
-        let holder = VariantManager.getCurrentVariantHolder();
+        let holder = VariantManager.get().getCurrentVariantHolder();
 
         if (holder === undefined)
             return;
@@ -39,13 +39,13 @@
         holder.variantMap.delete(variant);
         holder.currentVariant = "default";
         holder.variantMap.get("default")?.apply();
-        VariantManager.generateVariantGui();
+        VariantManager.get().generateVariantGui();
     }
 
 </script>
 
 <div class="div">
-    <h1 class=text style:color={VariantManager.getCurrentVariantHolder()?.currentVariant === variant  ? "yellow" : "white"}>
+    <h1 class=text style:color={holder?.currentVariant === variant  ? "yellow" : "white"}>
         {variant}
     </h1>
     <div class="div_2">

@@ -4,10 +4,9 @@
     import { VariantManager } from "./VariantManager.svelte";
 
     
-    let {variantList}: {variantList: string[]} = $props();
-
     function handleClick() {
-        let holder: VariantHolder | undefined = VariantManager.getCurrentVariantHolder();
+        let holder: VariantHolder | undefined = VariantManager.get().getCurrentVariantHolder();
+        
         
         if (holder === undefined)
             return;
@@ -15,8 +14,8 @@
         console.log("frog");
         
         holder.addNewA();
-        VariantManager.generateVariantGui();
-
+        VariantManager.get().generateVariantGui();
+        
     }
 
 </script>
@@ -26,9 +25,9 @@
         <button class="text_right" onclick={handleClick}>Add</button>
     </div>
     
-    {#each variantList as item}
+    {#each VariantManager.get().list as item}
         <div class="button-wrapper">
-            <Button variant={item}></Button>
+            <Button variant={item} holder={VariantManager.get().getCurrentVariantHolder()}></Button>
         </div>
     {/each}
 </div>

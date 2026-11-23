@@ -68,7 +68,7 @@ import { customFormat } from "./format/ModelFormat.js"; // KEEP
             
 
             
-            VariantManager.bindEvents();
+            VariantManager.get().bindEvents();
             //openSvelteDialog1();
         },
 

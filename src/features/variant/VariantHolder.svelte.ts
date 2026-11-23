@@ -14,9 +14,7 @@ export class VariantHolder {
 
 
         this.variantMap.set("default", variant);
-
     }
-
 
     getUuid() {
         return this.project;
