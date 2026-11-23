@@ -10,9 +10,7 @@
         
         if (holder === undefined)
             return;
-        
-        console.log("frog");
-        
+
         holder.addNewA();
         VariantManager.get().generateVariantGui();
         

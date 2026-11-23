@@ -36,16 +36,14 @@ export class VariantManager{
         });
     }
 
-    public loadVariants(json: string){
+    public loadVariants(json: any){
         if (Project.format.id !== "outmoded_template"){
             console.log("error with variant save data")
             return;
         }
 
-        const data = JSON.parse(json);
-
-        Object.keys(data).forEach(key => {
-            const variantData = data[key]
+        Object.keys(json).forEach(key => {
+            const variantData = json[key]
             let isDefault = false;
             const name = variantData.name;
 
@@ -74,13 +72,12 @@ export class VariantManager{
                 variant.defaultMap.set(uvKey, uvMap)
             })
 
-
             this.currentVariantHolder?.variantMap.set(name, variant);
         });
     
     }
 
-    public saveVariants(): string {
+    public saveVariants(): any {
         if (Project.format.id !== "outmoded_template")
             return "";
 
@@ -92,7 +89,7 @@ export class VariantManager{
                 uvMap: Object.fromEntries(variant.defaultMap)
             })
         })
-        return JSON.stringify(list, null, 4);
+        return list
     }
 
     public bindEvents(){
@@ -100,13 +97,15 @@ export class VariantManager{
         Blockbench.on("save_project", event => {
             if (Project.format.id !== "outmoded_template")
                 return;
+
+            
+
+            event.model.variants_json = this.saveVariants();
         });
 
         Blockbench.on("load_project", event => {
             if (event.model.meta.model_format !== "outmoded_template")
                 return;
-
-            console.log("project loaded")
 
             let varinatHolder = this.variantHolderMap.get(Project.uuid)
 
@@ -117,7 +116,6 @@ export class VariantManager{
                 this.loadVariants(event.model.variants_json);
 
                 this.generateUuidToNameMap()
-
                 this.generateVariantGui(); 
 
                 console.log("Variants of Project "+Project.uuid+" have been loaded")
@@ -177,23 +175,24 @@ export class VariantManager{
                 variant.defaultMap.set(element.uuid, uvMap);
             })
 
-            console.log("something has been finish_edit");
             this.checkCubes("add");
             this.generateUuidToNameMap()
         })
 
         Blockbench.on("undo", event => { // remove
-            console.log("something has been undo");
             this.checkCubes("remove");
             this.generateUuidToNameMap();
-            this.saveVariants();
         })
 
         Blockbench.on("redo", event => { // add
-            console.log("something has been redo");
             this.checkCubes("add");
             this.generateUuidToNameMap()
         })
+
+        Codecs.project.on('parsed', () => {
+            let varinatHolder = this.variantHolderMap.get(Project.uuid)
+            varinatHolder?.variantMap.get("default")?.apply();
+        });
 
         VariantManager.initVariantPanel();
     }
@@ -208,7 +207,6 @@ export class VariantManager{
         
         Cube.all.forEach( cube => {
             if (flag === "add"){
-                console.log("cube update")
                 if (variant.defaultMap.has(cube.uuid)){
                     return
                 }
@@ -223,11 +221,9 @@ export class VariantManager{
                 }
 
                 variant.defaultMap.set(cube.uuid, uvMap)
-                console.log("added new cube")
             }
             else if (flag === "remove") {
                 variant.defaultMap.delete(cube.uuid)
-                console.log("removed new cube")
             }
         })
     }
@@ -242,7 +238,6 @@ export class VariantManager{
     } 
     
     public static initVariantPanel() { 
-        console.log("added custom panel1")
         const container = document.createElement('div'); 
         let app: ReturnType<typeof mount> | undefined; 
 
@@ -265,7 +260,7 @@ export class VariantManager{
         app = mount(VariantPanel, { 
             target: container,
         }); 
-        console.log("added custom panel")
+        console.log("mounted variant panel")
         return myCustomPanel; 
     }
 

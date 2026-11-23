@@ -23,7 +23,6 @@ export class Variant{
     constructor(isDefault: boolean, loadedFlag: boolean) {
 
         if (loadedFlag === true){
-            console.log("flag is true")
             return;
         }
 
@@ -71,26 +70,22 @@ export class Variant{
 
     // applies the variant
     public apply(){
-
         Cube.all.forEach( (cube) => {
-            
             let uvmap: CubeUvMap | undefined = this.defaultMap.get(cube.uuid);
 
             if (uvmap === undefined) {
                 return; // if it does not exist dont run it
             }
-
             cube.faces["north"].texture = uvmap.north,
             cube.faces["east"].texture = uvmap.east,
             cube.faces["south"].texture = uvmap.south,
             cube.faces["west"].texture = uvmap.west,
             cube.faces["up"].texture = uvmap.up,
             cube.faces["down"].texture = uvmap.down
-            console.log("applied")
         });
 
 
-        Canvas.updateView({
+        Canvas.updateView({ // this is suboptimal, but, I cant seem to find a better method
             elements: Cube.all,
             element_aspects: {
                 faces: true,
@@ -98,6 +93,8 @@ export class Variant{
                 geometry: true
             }
         });
+
+        console.log("applied texture variant")
     }
 
 }

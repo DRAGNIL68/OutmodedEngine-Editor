@@ -9,12 +9,12 @@
         remember: true,
         compile() {
 
-            console.log("compiling cubes")
+            //console.log("compiling cubes")
             let nodeStructure = new Map<UUID, any>();
 
 
             //let map: Map<UUID, Cube[]> = CodecUtils.groupFlatten();
-            console.log("map", CodecUtils.groupFlatten())
+            //console.log("map", CodecUtils.groupFlatten())
             
             
             for (const group of Group.all){ // replace this with groups 
