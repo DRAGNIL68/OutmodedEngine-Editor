@@ -31,18 +31,24 @@
 </div>
 
 <style>
-    .div_2{
+    .div_2 {
         display: flex; 
-        align-items: center; 
+        align-items: center;
+        position: sticky;
+        top: 0;
+        background-color: rgb(13, 8, 41);
+        padding-bottom: 8px;
+        z-index: 1;
     }
+
     .div { 
         align-items: center; 
         justify-content: space-between;
         padding: 10px; 
         border: 2px solid rgb(243, 247, 2); 
-        height: 300px; 
+        height: 150px; 
         background-color: rgb(13, 8, 41); 
-
+        overflow-y: auto;
     } 
 
     .text_right { 
@@ -54,7 +60,6 @@
         padding: 10px;
         background-color: rgb(32, 20, 102); 
         color: white;
-        
     }
 
     .text_right:hover {
@@ -63,7 +68,6 @@
 	}
 
     .button-wrapper {
-        padding: 8px 0; /* Adds 8px of padding to the top and bottom */
+        padding: 8px 0;
     }
-    
 </style>

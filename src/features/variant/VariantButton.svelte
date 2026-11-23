@@ -6,6 +6,7 @@
 
     let {variant, holder}: {variant: string, holder: VariantHolder | undefined} = $props();
 
+
     function onEdit(){ 
         let holder = VariantManager.get().getCurrentVariantHolder();
 
@@ -49,19 +50,19 @@
         {variant}
     </h1>
     <div class="div_2">
-        <button class=text_right onclick={onEdit}>select</button>
-
-        <button class=text_right onclick={onDelete}>delete</button>
+        <button class="text_right" onclick={onEdit}>select</button>
+        <button class="text_right" onclick={onDelete}>delete</button>
     </div>
-
 </div>
 
+<!-- this css was made by gemini as its temp -->
 <style>
-    .div_2{
+    .div_2 {
         display: flex; 
         align-items: center; 
-    
+        gap: 6px; /* Adds clean spacing between select and delete */
     }
+
     .div { 
         display: flex; 
         align-items: center; 
@@ -71,29 +72,33 @@
         margin: 0; 
         height: 30px; 
         background-color: rgb(13, 8, 41); 
-        
     } 
 
     .text { 
-        font: 2em sans-serif; 
-        line-height: 0.4;
-        
+        font: 2em sans-serif;
+        background: transparent;
+        border: none;
+        outline: none;
+        width: 100%;
+        min-width: 0; /* Prevents the input from overflowing past the buttons */
     }
+
+    .text:focus {
+        border-bottom: 1px solid rgba(243, 247, 2, 0.5); /* Subtle underline when editing */
+    }
+
     .text_right { 
         font: 2em sans-serif; 
         line-height: 0.4;
-        padding-left: 10px;
         cursor: pointer;
         transition: background-color 0.2s ease, transform 0.1s ease;
         padding: 10px; 
         color: white;
-
         background-color: rgb(32, 20, 102); 
-        
     }
 
     .text_right:hover {
-		background-color: #d81d1d;
-		transform: translateY(-2px);
-	}
+        background-color: #d81d1d;
+        transform: translateY(-2px);
+    }
 </style>
