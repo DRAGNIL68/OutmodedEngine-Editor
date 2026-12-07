@@ -44,9 +44,8 @@ export const VariantTools = class VariantTools {
                 format_version: "1.21.11",
                 texture_size: [-1, -1],
                 textures: {}, // map
-                data: {
-                    elements: [] as any[] // I think this is bad
-                }
+                elements: [] as any[] // I think this is bad
+                
 
             }
 
@@ -118,11 +117,11 @@ export const VariantTools = class VariantTools {
                 let invertedTextureMap = new Map<string, string>() // id : texture name
 
                 textureMap.forEach( (data, key) => {
-                    invertedTextureMap.set(data, key);
+                    invertedTextureMap.set(data, Project.namespace+key);
                 })
 
                 file.textures = Object.fromEntries(invertedTextureMap);
-                file.data.elements.push(cubeData);
+                file.elements.push(cubeData);
             })
 
             resourceMap.set(key, file) // maps group uuid as file name to model data

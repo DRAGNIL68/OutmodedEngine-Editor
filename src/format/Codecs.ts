@@ -1,6 +1,7 @@
 
     import { CodecUtils } from "../CodecUtils";
     import { VariantTools } from "../features/variant/VariantTools";
+    import * as THREE from 'three';
 
 
     export const exportCodec = new Codec('outmoded_template_codec', {
@@ -17,7 +18,10 @@
             //console.log("map", CodecUtils.groupFlatten())
             
             
-            for (const group of Group.all){ // replace this with groups 
+            for (const group of Group.all){
+                const worldQuat = new THREE.Quaternion();
+                group.mesh.getWorldQuaternion(worldQuat);
+                
 
                 let data = {
                     uuid: group.uuid,
@@ -25,7 +29,7 @@
                     name: group.name,
                     transform: {
                         position: group.origin,
-                        left_rotation: group.rotation,
+                        left_rotation: worldQuat.toArray(),
                         translation:  group.origin,
                     },
                     properties: {},
@@ -68,7 +72,7 @@
 
 
             console.log("credit", Project.credit)
-            console.log("namesapcedid", Project.namespacedId)
+            console.log("namesapcedid", Project.namespace)
             let data = {
                 settings: {
                     namespacedId: Project.namespacedId,

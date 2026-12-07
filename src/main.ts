@@ -53,11 +53,11 @@ import { customFormat } from "./format/ModelFormat.js"; // KEEP
                 exposed: true, default: "Made with BlockBench", 
                 label: "Credit"});
 
-            new Property(ModelProject, "string", "namespacedId", {
+            new Property(ModelProject, "string", "namespace", {
                 condition: () => Format.id === "outmoded_template",
                 exposed: true,  
-                default: "", 
-                label: "NamespacedId (optional)"});
+                default: "outmoded_engine", 
+                label: "Namespace"});
 
             new Property(ModelProject, "string", "variants_json", {
                 condition: () => Format.id === "outmoded_template",
@@ -65,8 +65,6 @@ import { customFormat } from "./format/ModelFormat.js"; // KEEP
                 default: ""
             });
             
-            
-
             
             VariantManager.get().bindEvents();
             //openSvelteDialog1();
