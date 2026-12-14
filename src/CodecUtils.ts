@@ -1,6 +1,6 @@
 
 export const CodecUtils = class CodecUtils {
-
+    
     public static groupFlatten(): Map<UUID, Cube[]> {
         let cubeMap = new Map<UUID, Cube[]>();
         
@@ -11,7 +11,7 @@ export const CodecUtils = class CodecUtils {
                 return;
             }
 
-            let cubes: Cube[] = [];
+            let cubes: Cube[];
 
             if (cubeMap.has(pr.uuid)) {
                 cubes = cubeMap.get(pr.uuid)!;

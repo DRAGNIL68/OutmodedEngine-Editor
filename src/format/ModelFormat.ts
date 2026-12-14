@@ -15,6 +15,7 @@
         animation_mode: true,
         bone_binding_expression: true, // bindings?
         bone_rig: true,
+        
         box_uv: false, // i hate box uvs
         centered_grid: true, // this is just logical
         display_mode: false,
@@ -23,8 +24,11 @@
         java_face_properties: true,
         locators: true,
         meshes: false,
+
+        //per_texture_uv_size: true,
+
         model_identifier: false, // this needs turing on at some point 
-        optional_box_uv: true,
+        optional_box_uv: false,
         paint_mode: true,
         parent_model_id: false,
         pose_mode: false,

@@ -47,12 +47,15 @@ import { customFormat } from "./format/ModelFormat.js"; // KEEP
             Blockbench.on('update_selection', updateSelection)
 
             //let prop = new Property(OutlinerElement, "string", "frog", {exposed: true, default: "frog", options: {}})
-    
+            
+
+            
             new Property(ModelProject, "string", "credit", {
                 condition: () => Format.id === "outmoded_template",
                 exposed: true, default: "Made with BlockBench", 
                 label: "Credit"});
-
+            
+            // block no standard chars only abcde+ and _
             new Property(ModelProject, "string", "namespace", {
                 condition: () => Format.id === "outmoded_template",
                 exposed: true,  

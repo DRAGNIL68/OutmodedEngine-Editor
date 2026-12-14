@@ -72,10 +72,10 @@
 
 
             console.log("credit", Project.credit)
-            console.log("namesapcedid", Project.namespace)
+            console.log("namesapce", Project.namespace)
             let data = {
                 settings: {
-                    namespacedId: Project.namespacedId,
+                    namespace: Project.namespace,
                     credit: Project.credit,
                     user_properties: {} // another place to put data
                 },

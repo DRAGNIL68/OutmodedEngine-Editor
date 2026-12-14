@@ -3,7 +3,6 @@ import { Variant, type CubeUvMap } from "./Variant";
 import { VariantManager } from "./VariantManager.svelte.ts";
 
 
-
 // i need to add interfaces so this code does not become unreadable
 export const VariantTools = class VariantTools {
     static namespace: string = "outmoded_engine"
@@ -42,10 +41,9 @@ export const VariantTools = class VariantTools {
 
             let file = {
                 format_version: "1.21.11",
-                texture_size: [-1, -1],
+                texture_size: [Project.texture_width, Project.texture_height],
                 textures: {}, // map
                 elements: [] as any[] // I think this is bad
-                
 
             }
 
@@ -72,8 +70,10 @@ export const VariantTools = class VariantTools {
                         let textName: string | undefined = VariantManager.get().uuidToNameMap.get(uvMap[i]);
 
                         if (textName !== undefined){
-                            textureMap.set(textName, num.toString())
-                            num++;
+                            if (!textureMap.has(textName)){
+                                textureMap.set(textName, num.toString())
+                                num++;
+                            }
                         }
                     }
                 });
@@ -96,33 +96,71 @@ export const VariantTools = class VariantTools {
 
                         if (texName === undefined)
                             return;
+                        
+                        // this block here was helped by ai, I did not understand how to map uvs
+                        // but basically as i understand it, blockbench and minecraft map uvs differently
+                        //########################
+                        const uvs = cube.faces[i].uv;
+
+                        const fixedUvs = [
+                            (uvs[0] / Project.texture_width) * 16,
+                            (uvs[1] / Project.texture_height) * 16,
+                            (uvs[2] / Project.texture_width) * 16,
+                            (uvs[3] / Project.texture_height) * 16,
+                        ];
+                        //########################
 
                         faces.set(i, {
-                            uv: cube.faces[i].uv,
-                            texture: typeof uvMap.north === "string" ? "#"+textureMap.get(texName) : "ERROR"
+                            uv: fixedUvs,
+                            texture: typeof uvMap[i] === "string" ? "#"+textureMap.get(texName) : "ERROR"
                         })
                     }
                 });
 
-                
-
+                const offset = 8; // this should always be 8
+                // if ai did not exist i would not have understood that
+                // minecraft for some reason sets all its models origin to 8,8,8???? 
+                // so I have to offset it by 8 on x,y,z :skull:
+                 
                 let cubeData = {
-                    from: [cube.from[0], cube.from[1], cube.from[2]],
-                    to: [cube.to[0], cube.to[1], cube.to[2]],
-                    rotation: {"x": cube.rotation[0], "y": cube.rotation[1], "z": cube.rotation[2], "origin": [cube.origin[0], cube.origin[1], cube.origin[2]]},
+                    from: [
+                        cube.from[0] + offset,
+                        cube.from[1] + offset,
+                        cube.from[2] + offset
+                    ],
+
+                    to: [
+                        cube.to[0] + offset, 
+                        cube.to[1] + offset, 
+                        cube.to[2] + offset
+                    ],
+
+                    rotation: {
+                        "x": cube.rotation[0], 
+                        "y": cube.rotation[1], 
+                        "z": cube.rotation[2], 
+
+                        "origin": [
+                            cube.origin[0] + offset, 
+                            cube.origin[1] + offset, 
+                            cube.origin[2] + offset
+                        ]},
+
                     faces: Object.fromEntries(faces)
                 }
+
+                
                 
                 
                 let invertedTextureMap = new Map<string, string>() // id : texture name
 
                 textureMap.forEach( (data, key) => {
-                    invertedTextureMap.set(data, Project.namespace+key);
-                })
+                    invertedTextureMap.set(data, Project.namespace+":item/{model_name}/"+key);
+                });
 
                 file.textures = Object.fromEntries(invertedTextureMap);
                 file.elements.push(cubeData);
-            })
+            });
 
             resourceMap.set(key, file) // maps group uuid as file name to model data
 
