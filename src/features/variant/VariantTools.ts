@@ -27,6 +27,7 @@ export const VariantTools = class VariantTools {
     }
 
     public static generateVariantResource(variantId: string): Map<UUID, any> {
+        VariantManager.get().generateUuidToNameMap(); // turns out this being called in model load fires to early or something like that
         let variant: Variant | undefined = VariantManager.get().getCurrentVariantHolder()?.variantMap.get(variantId)
 
         if (variant == undefined)
