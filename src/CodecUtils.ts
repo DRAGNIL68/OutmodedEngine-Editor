@@ -27,27 +27,38 @@ export const CodecUtils = class CodecUtils {
         return cubeMap;
     }
 
-    // finds how mouch a group has to be scaled down by to fit in the 48x48x48 limmit
+    private static scaleFactorBlock(cFactor: number, val: number){
+        let abs = Math.abs(val+8);
+        if (Math.abs(val+8) > 16){
+            let newScaleFactor = abs/16;
+            if (cFactor < newScaleFactor) {cFactor = newScaleFactor;};
+        }
+
+        return cFactor;
+    }
+    
     public static groupScaleFinder(group: Group){
-        let scaleFactor = 1;
+        let scaleFactorX = 1;
+        let scaleFactorY = 1;
+        let scaleFactorZ = 1;
 
         for (const element of group.children){
             if (!(element instanceof Cube)){
                 continue;
             }
-            
+            // this code is quite hard to follow,
+            // but all it really does is find the scale factor of each pair of cords
+            scaleFactorX = CodecUtils.scaleFactorBlock(scaleFactorX, element.to[0]); // x
+            scaleFactorX = CodecUtils.scaleFactorBlock(scaleFactorX, element.from[0]);
 
-            
-            for (const val of element.from){
-                if (val < 48) continue; // stop it if its invalid
+            scaleFactorY = CodecUtils.scaleFactorBlock(scaleFactorY, element.to[1]); // y
+            scaleFactorY = CodecUtils.scaleFactorBlock(scaleFactorY, element.from[1]);
 
-                let newScaleFactor = val/48;
-                if (scaleFactor < newScaleFactor) {scaleFactor = newScaleFactor;};    
-            }
-
+            scaleFactorZ = CodecUtils.scaleFactorBlock(scaleFactorZ, element.to[2]); // z
+            scaleFactorZ = CodecUtils.scaleFactorBlock(scaleFactorZ, element.from[2]);
         }
         
-        return scaleFactor;
+        return [scaleFactorX, scaleFactorY, scaleFactorZ];
     }    
 }
 

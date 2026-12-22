@@ -12,13 +12,8 @@ import * as THREE from 'three';
         remember: true,
         compile() {
 
-            //console.log("compiling cubes")
             let nodeStructure = new Map<UUID, any>();
 
-
-            //let map: Map<UUID, Cube[]> = CodecUtils.groupFlatten();
-            //console.log("map", CodecUtils.groupFlatten())
-            
             
             for (const group of Group.all){
                 const worldQuat = new THREE.Quaternion();
@@ -33,7 +28,7 @@ import * as THREE from 'three';
                         position: group.origin,
                         left_rotation: worldQuat.toArray(),
                         translation:  group.origin,
-                        scale: ""
+                        scale: CodecUtils.groupScaleFinder(group),
                     },
                     properties: {},
                     user_properties: {} // this stores user defined data
