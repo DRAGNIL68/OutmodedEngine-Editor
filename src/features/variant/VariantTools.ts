@@ -36,6 +36,8 @@ export const VariantTools = class VariantTools {
         let groupCubeMap: Map<UUID, Cube[]> = CodecUtils.groupFlatten();
         let resourceMap = new Map<UUID, any>();
 
+
+
         groupCubeMap.forEach((cubes, key) => {
             let num = 0;
             let textureMap = new Map<string, string>() // id : texture name
@@ -44,15 +46,29 @@ export const VariantTools = class VariantTools {
                 format_version: "1.21.11",
                 texture_size: [Project.texture_width, Project.texture_height],
                 textures: {}, // map
-                elements: [] as any[] // I think this is bad
+                elements: [] as any[], // I think this is bad
+                display: {
+                    thirdperson_righthand: {
+                        scale: [] as any[]
+                    }
+                }
 
             }
+
+            const node = OutlinerNode.uuids[key];
+            const group = node instanceof Group ? node : undefined;
+
+            if (group == undefined){
+                return;
+            }
+                
+            let scaleFactor = CodecUtils.groupScaleFinder(group);
 
             cubes.forEach(cube => {
                 if (cube == null){
                     return
                 }
-                    
+
                 let faces = new Map<string, any>();
 
                 let uvMap = variant.defaultMap.get(cube.uuid);
@@ -125,15 +141,15 @@ export const VariantTools = class VariantTools {
                  
                 let cubeData = {
                     from: [
-                        cube.from[0] + offset,
-                        cube.from[1] + offset,
-                        cube.from[2] + offset
+                        (cube.from[0] + offset) / scaleFactor,
+                        (cube.from[1] + offset) / scaleFactor,
+                        (cube.from[2] + offset) / scaleFactor
                     ],
 
                     to: [
-                        cube.to[0] + offset, 
-                        cube.to[1] + offset, 
-                        cube.to[2] + offset
+                        (cube.to[0] + offset) / scaleFactor, 
+                        (cube.to[1] + offset) / scaleFactor, 
+                        (cube.to[2] + offset) / scaleFactor
                     ],
 
                     rotation: {
@@ -142,9 +158,9 @@ export const VariantTools = class VariantTools {
                         "z": cube.rotation[2], 
 
                         "origin": [
-                            cube.origin[0] + offset, 
-                            cube.origin[1] + offset, 
-                            cube.origin[2] + offset
+                            (cube.origin[0] + offset) / scaleFactor, 
+                            (cube.origin[1] + offset) / scaleFactor, 
+                            (cube.origin[2] + offset) / scaleFactor
                         ]},
 
                     faces: Object.fromEntries(faces)
@@ -161,8 +177,13 @@ export const VariantTools = class VariantTools {
 
                 file.textures = Object.fromEntries(invertedTextureMap);
                 file.elements.push(cubeData);
+                
             });
 
+            file.display.thirdperson_righthand.scale[0] = scaleFactor;
+            file.display.thirdperson_righthand.scale[1] = scaleFactor;
+            file.display.thirdperson_righthand.scale[2] = scaleFactor;
+            
             resourceMap.set(key, file) // maps group uuid as file name to model data
 
         });

@@ -1,7 +1,9 @@
 
-    import { CodecUtils } from "../CodecUtils";
-    import { VariantTools } from "../features/variant/VariantTools";
-    import * as THREE from 'three';
+import { scale } from "svelte/transition";
+import { CodecUtils } from "../CodecUtils";
+import { AnimationProcessor } from "../features/AnimationProcessor";
+import { VariantTools } from "../features/variant/VariantTools";
+import * as THREE from 'three';
 
 
     export const exportCodec = new Codec('outmoded_template_codec', {
@@ -31,6 +33,7 @@
                         position: group.origin,
                         left_rotation: worldQuat.toArray(),
                         translation:  group.origin,
+                        scale: ""
                     },
                     properties: {},
                     user_properties: {} // this stores user defined data
@@ -72,7 +75,8 @@
 
 
             console.log("credit", Project.credit)
-            console.log("namesapce", Project.namespace)
+            console.log("namespace", Project.namespace)
+
             let data = {
                 settings: {
                     namespace: Project.namespace,
@@ -82,7 +86,7 @@
 
                 textures: Object.fromEntries(VariantTools.getAllTexturesBase64()),
                 structure: Object.fromEntries(nodeStructure),
-                animations: "data",
+                animations: Object.fromEntries(AnimationProcessor.animationTree()),
                 texture_variants: Object.fromEntries(VariantTools.generateAllVariants()),
             }
 

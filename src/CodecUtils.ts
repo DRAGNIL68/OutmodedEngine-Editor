@@ -27,8 +27,27 @@ export const CodecUtils = class CodecUtils {
         return cubeMap;
     }
 
- 
+    // finds how mouch a group has to be scaled down by to fit in the 48x48x48 limmit
+    public static groupScaleFinder(group: Group){
+        let scaleFactor = 1;
 
-    
+        for (const element of group.children){
+            if (!(element instanceof Cube)){
+                continue;
+            }
+            
+
+            
+            for (const val of element.from){
+                if (val < 48) continue; // stop it if its invalid
+
+                let newScaleFactor = val/48;
+                if (scaleFactor < newScaleFactor) {scaleFactor = newScaleFactor;};    
+            }
+
+        }
+        
+        return scaleFactor;
+    }    
 }
 
